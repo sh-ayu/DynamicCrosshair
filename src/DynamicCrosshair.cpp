@@ -216,8 +216,12 @@ LL_TYPE_INSTANCE_HOOK(
     auto const* player = client.getLocalPlayer();
     auto* level = client.getLevel();
     if (!config.enabled || !player || !level || client.isShowingMenu() || client.getCameraActor() != player ||
-        client.getOptions().getPlayerViewPerspective() != 0 || client.getOptions().getHideHud() ||
-        !client.getGuiData()->isHudElementVisible(HudElement::Crosshair)) {
+        client.getOptions().getPlayerViewPerspective() != 0 || client.getOptions().getHideHud()) {
+        return origin(ctx, client, owner, layer);
+    }
+    auto const guiData = client.getGuiData();
+    auto const* gui = guiData.get().get();
+    if (!gui || !gui->isHudElementVisible(HudElement::Crosshair)) {
         return origin(ctx, client, owner, layer);
     }
 
@@ -229,6 +233,8 @@ LL_TYPE_INSTANCE_HOOK(
 }
 
 struct Mod {
+    bool hooked_ = false;
+
     bool load() {
         auto mod = ll::mod::NativeMod::current();
         try {
@@ -240,12 +246,21 @@ struct Mod {
     }
 
     bool enable() {
-        if (CrosshairRenderHook::hook() == 0) return true;
+        if (hooked_) return true;
+        if (CrosshairRenderHook::hook() == 0) {
+            hooked_ = true;
+            return true;
+        }
         ll::mod::NativeMod::current()->getLogger().error("Could not install the HUD cursor renderer hook.");
         return false;
     }
 
-    bool disable() { return CrosshairRenderHook::unhook(); }
+    bool disable() {
+        if (!hooked_) return true;
+        hooked_ = false;
+        CrosshairRenderHook::unhook();
+        return true;
+    }
 };
 
 Mod mod;
