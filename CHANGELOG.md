@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed a possible crash when the HUD data was not available yet; the vanilla crosshair is drawn in that case.
+- Fixed the crosshair hook being installed twice or removed when it was not installed if the mod was enabled or disabled more than once.
+
 ## 1.0.0
 
 - Added separate crosshair styles for normal aim and attackable mobs and players.
