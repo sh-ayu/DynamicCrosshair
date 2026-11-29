@@ -1,0 +1,8 @@
+{
+  "name": "DynamicCrosshair",
+  "entry": "DynamicCrosshair.dll",
+  "version": "1.0.0",
+  "type": "native",
+  "platform": "client",
+  "description": "Custom crosshair styles for normal aim and attackable targets."
+}

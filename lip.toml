@@ -1,0 +1,21 @@
+format = 4
+id = "github.com/sh-ayu/DynamicCrosshair"
+version = "1.0.0"
+
+[info]
+name = "Dynamic Crosshair"
+description = "Switches crosshair shape when aiming at an attackable mob or player."
+tags = ["visual", "utility"]
+
+[[variants.""]]
+side = "client"
+platform = "win-x64"
+preserve = ["mods/DynamicCrosshair/config/"]
+
+[variants."".deps]
+"github.com/LiteLDev/LeviLamina#client" = "26.60.9"
+
+[[variants."".assets]]
+type = "zip"
+urls = ["https://{{id}}/releases/download/v{{version}}/DynamicCrosshair-client-windows-x64.zip"]
+place = [{ src = "DynamicCrosshair/", dest = "mods/DynamicCrosshair/" }]

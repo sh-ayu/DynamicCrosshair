@@ -1,0 +1,188 @@
+{
+  "$schema": "https://raw.githubusercontent.com/AFAlimru/ModMenuBE/main/schema/modmenu.schema.json",
+  "authors": [
+    "sh-ayu"
+  ],
+  "license": "MIT",
+  "badges": [
+    "client"
+  ],
+  "lip": "github.com/sh-ayu/DynamicCrosshair",
+  "links": {
+    "source": "https://github.com/sh-ayu/DynamicCrosshair"
+  },
+  "config": {
+    "files": [
+      {
+        "path": "config/config.json",
+        "listedOnly": true,
+        "restartRequired": false,
+        "sections": [
+          {
+            "options": [
+              {
+                "key": "enabled",
+                "label": {
+                  "en_US": "Enable Dynamic Crosshair",
+                  "ja_JP": "Dynamic Crosshairを有効にする"
+                }
+              }
+            ]
+          },
+          {
+            "title": {
+              "en_US": "Normal aim",
+              "ja_JP": "通常時"
+            },
+            "options": [
+              {
+                "key": "normal.shape",
+                "label": {
+                  "en_US": "Shape",
+                  "ja_JP": "形"
+                },
+                "choices": [
+                  {
+                    "value": "open_cross",
+                    "label": {
+                      "en_US": "Open cross",
+                      "ja_JP": "細い十字（中央なし）"
+                    }
+                  },
+                  {
+                    "value": "open_diagonal",
+                    "label": {
+                      "en_US": "Open diagonal",
+                      "ja_JP": "細い斜め十字（中央なし）"
+                    }
+                  },
+                  {
+                    "value": "cross",
+                    "label": {
+                      "en_US": "Cross",
+                      "ja_JP": "十字"
+                    }
+                  },
+                  {
+                    "value": "dot",
+                    "label": {
+                      "en_US": "Dot",
+                      "ja_JP": "ドット"
+                    }
+                  },
+                  {
+                    "value": "square",
+                    "label": {
+                      "en_US": "Square",
+                      "ja_JP": "四角"
+                    }
+                  },
+                  {
+                    "value": "brackets",
+                    "label": {
+                      "en_US": "Brackets",
+                      "ja_JP": "ブラケット"
+                    }
+                  }
+                ]
+              },
+              {
+                "key": "normal.color",
+                "label": {
+                  "en_US": "Color (#RRGGBB)",
+                  "ja_JP": "色（#RRGGBB）"
+                }
+              },
+              {
+                "key": "normal.size",
+                "label": {
+                  "en_US": "Size",
+                  "ja_JP": "サイズ"
+                },
+                "min": 5,
+                "max": 31,
+                "step": 1
+              }
+            ]
+          },
+          {
+            "title": {
+              "en_US": "Attackable target",
+              "ja_JP": "攻撃対象"
+            },
+            "options": [
+              {
+                "key": "target.shape",
+                "label": {
+                  "en_US": "Shape",
+                  "ja_JP": "形"
+                },
+                "choices": [
+                  {
+                    "value": "open_cross",
+                    "label": {
+                      "en_US": "Open cross",
+                      "ja_JP": "細い十字（中央なし）"
+                    }
+                  },
+                  {
+                    "value": "open_diagonal",
+                    "label": {
+                      "en_US": "Open diagonal",
+                      "ja_JP": "細い斜め十字（中央なし）"
+                    }
+                  },
+                  {
+                    "value": "cross",
+                    "label": {
+                      "en_US": "Cross",
+                      "ja_JP": "十字"
+                    }
+                  },
+                  {
+                    "value": "dot",
+                    "label": {
+                      "en_US": "Dot",
+                      "ja_JP": "ドット"
+                    }
+                  },
+                  {
+                    "value": "square",
+                    "label": {
+                      "en_US": "Square",
+                      "ja_JP": "四角"
+                    }
+                  },
+                  {
+                    "value": "brackets",
+                    "label": {
+                      "en_US": "Brackets",
+                      "ja_JP": "ブラケット"
+                    }
+                  }
+                ]
+              },
+              {
+                "key": "target.color",
+                "label": {
+                  "en_US": "Color (#RRGGBB)",
+                  "ja_JP": "色（#RRGGBB）"
+                }
+              },
+              {
+                "key": "target.size",
+                "label": {
+                  "en_US": "Size",
+                  "ja_JP": "サイズ"
+                },
+                "min": 5,
+                "max": 31,
+                "step": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
