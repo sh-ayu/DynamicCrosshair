@@ -1,6 +1,6 @@
 format = 4
 id = "github.com/sh-ayu/DynamicCrosshair"
-version = "1.0.1"
+version = "1.0.2"
 
 [info]
 name = "Dynamic Crosshair"
@@ -13,7 +13,7 @@ platform = "win-x64"
 preserve = ["mods/DynamicCrosshair/config/"]
 
 [variants."".deps]
-"github.com/LiteLDev/LeviLamina#client" = "26.60.9"
+"github.com/LiteLDev/LeviLamina" = ">=26.60.9 <26.61.0"
 
 [[variants."".assets]]
 type = "zip"
