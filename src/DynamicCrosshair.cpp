@@ -18,9 +18,11 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <atomic>
 #include <charconv>
 #include <chrono>
 #include <cmath>
+#include <exception>
 #include <filesystem>
 #include <fstream>
 #include <string_view>
@@ -83,12 +85,14 @@ Style readStyle(Json const& json, Style style) {
 
 class Settings {
     std::filesystem::path path_;
+    ll::io::Logger* logger_ = nullptr;
     std::filesystem::file_time_type lastSeen_ = std::filesystem::file_time_type::min();
     Clock::time_point nextCheck_{};
     Config config_{};
 
 public:
-    void open(std::filesystem::path path) {
+    void open(std::filesystem::path path, ll::io::Logger& logger) {
+        logger_ = &logger;
         path_ = std::move(path);
         if (!std::filesystem::exists(path_)) {
             std::filesystem::create_directories(path_.parent_path());
@@ -111,8 +115,13 @@ public:
         if (error || size > 16 * 1024) return config_;
 
         std::ifstream file(path_);
+        if (!file.is_open()) return config_;
         auto const json = Json::parse(file, nullptr, false);
-        if (!json.is_object()) return config_;
+        lastSeen_ = modified;
+        if (!json.is_object()) {
+            logger_->warn("Ignoring invalid config.json. Keeping the current settings.");
+            return config_;
+        }
 
         Config next{};
         if (auto enabled = json.find("enabled"); enabled != json.end() && enabled->is_boolean()) {
@@ -121,7 +130,6 @@ public:
         if (auto normal = json.find("normal"); normal != json.end()) next.normal = readStyle(*normal, next.normal);
         if (auto target = json.find("target"); target != json.end()) next.target = readStyle(*target, next.target);
         config_ = next;
-        lastSeen_ = modified;
         return config_;
     }
 };
@@ -201,6 +209,15 @@ void drawCrosshair(MinecraftUIRenderContext& ctx, float x, float y, Style const&
     }
 }
 
+std::atomic_uint inFlight{0};
+
+struct RenderCall {
+    RenderCall() { inFlight.fetch_add(1); }
+    ~RenderCall() {
+        if (inFlight.fetch_sub(1) == 1) inFlight.notify_all();
+    }
+};
+
 LL_TYPE_INSTANCE_HOOK(
     CrosshairRenderHook,
     ll::memory::HookPriority::Normal,
@@ -212,6 +229,7 @@ LL_TYPE_INSTANCE_HOOK(
     UIControl& owner,
     int layer
 ) {
+    RenderCall const renderCall;
     auto const& config = settings.current();
     auto const* player = client.getLocalPlayer();
     auto* level = client.getLevel();
@@ -238,7 +256,7 @@ struct Mod {
     bool load() {
         auto mod = ll::mod::NativeMod::current();
         try {
-            settings.open(mod->getConfigDir() / "config.json");
+            settings.open(mod->getConfigDir() / "config.json", mod->getLogger());
         } catch (std::exception const& error) {
             mod->getLogger().warn("Could not create Dynamic Crosshair config: {}", error.what());
         }
@@ -247,18 +265,41 @@ struct Mod {
 
     bool enable() {
         if (hooked_) return true;
-        if (CrosshairRenderHook::hook() == 0) {
-            hooked_ = true;
-            return true;
+        auto& logger = ll::mod::NativeMod::current()->getLogger();
+        try {
+            int const result = CrosshairRenderHook::hook();
+            if (result == 0) {
+                hooked_ = true;
+                return true;
+            }
+            logger.error("Could not install the HUD cursor renderer hook (code {}).", result);
+        } catch (std::exception const& error) {
+            logger.error("Could not install the HUD cursor renderer hook: {}", error.what());
+        } catch (...) {
+            logger.error("Could not install the HUD cursor renderer hook: unknown exception.");
         }
-        ll::mod::NativeMod::current()->getLogger().error("Could not install the HUD cursor renderer hook.");
         return false;
     }
 
     bool disable() {
         if (!hooked_) return true;
+        auto& logger = ll::mod::NativeMod::current()->getLogger();
+        try {
+            if (!CrosshairRenderHook::unhook()) {
+                logger.error("Could not remove the HUD cursor renderer hook.");
+                return false;
+            }
+        } catch (std::exception const& error) {
+            logger.error("Could not remove the HUD cursor renderer hook: {}", error.what());
+            return false;
+        } catch (...) {
+            logger.error("Could not remove the HUD cursor renderer hook: unknown exception.");
+            return false;
+        }
+        for (auto active = inFlight.load(); active != 0; active = inFlight.load()) {
+            inFlight.wait(active);
+        }
         hooked_ = false;
-        CrosshairRenderHook::unhook();
         return true;
     }
 };
